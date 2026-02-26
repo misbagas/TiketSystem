@@ -15,17 +15,87 @@ public class TiketUI extends javax.swing.JFrame {
     /**
      * Creates new form TiketUI
      */
-public TiketUI() {
+public TiketUI(boolean showHistory) {
     initComponents();
     setLocationRelativeTo(null);
 
     listModel = new javax.swing.DefaultListModel<>();
     jList1.setModel(listModel);
 
-    loadData();
-    setupListClick();
-    jToggleButton2.addActionListener(evt -> resetTiketAction());
+    if (showHistory) {
+        loadHistoryOnly();
+
+        // Disable features in history mode
+        jToggleButton1.setEnabled(false); // Cari Tiket
+        jToggleButton2.setEnabled(false); // Reset
+        jComboBox1.setEnabled(false);
+        jComboBox2.setEnabled(false);
+
+    } else {
+        loadData();
+        setupListClick();
+        jToggleButton2.addActionListener(evt -> resetTiketAction());
+    }
 }
+
+private void loadHistoryOnly() {
+
+    listModel.clear();
+
+    for (PurchaseSystem p : PurchaseSystem.getAll()) {
+
+        TiketSystem tiket = TiketSystem.getById(p.getTicketId());
+
+        if (tiket != null) {
+
+            String historyText =
+                    "Nama: " + p.getBuyerName()
+                    + " | Email: " + p.getBuyerEmail()
+                    + " | Airline: " + tiket.getAirline()
+                    + " | " + tiket.getOrigin()
+                    + " -> " + tiket.getDestination()
+                    + " | Rp " + tiket.getPrice();
+
+            listModel.addElement(
+                    new TiketSystem(historyText, "", "", 0)
+            );
+        }
+    }
+}
+
+private void openHistoryPage() {
+
+    javax.swing.JFrame historyFrame = new javax.swing.JFrame("History Tiket");
+    historyFrame.setSize(500, 400);
+    historyFrame.setLocationRelativeTo(null);
+
+    javax.swing.DefaultListModel<String> historyModel = new javax.swing.DefaultListModel<>();
+    javax.swing.JList<String> historyList = new javax.swing.JList<>(historyModel);
+
+    // Ambil semua pembelian
+    for (PurchaseSystem p : PurchaseSystem.getAll()) {
+
+        // Ambil detail tiket berdasarkan tiket_id
+        TiketSystem tiket = TiketSystem.getById(p.getTicketId());
+
+        if (tiket != null) {
+            String data = "Nama: " + p.getBuyerName()
+                    + " | Email: " + p.getBuyerEmail()
+                    + " | Airline: " + tiket.getAirline()
+                    + " | " + tiket.getOrigin() + " -> " + tiket.getDestination()
+                    + " | Rp " + tiket.getPrice();
+
+            historyModel.addElement(data);
+        }
+    }
+
+    javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(historyList);
+    historyFrame.add(scrollPane);
+
+    historyFrame.setVisible(true);
+}
+
+
 private void resetTiketAction() {
     // Clear the database
     TiketSystem.deleteAll();
@@ -265,7 +335,7 @@ private void openTiketDetailPage(TiketSystem tiket) {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TiketUI().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new TiketUI(false).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
