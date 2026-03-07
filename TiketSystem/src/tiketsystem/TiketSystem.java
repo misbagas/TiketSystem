@@ -160,8 +160,21 @@ public static TiketSystem getById(int id) {
         }
     }
 
-    @Override
-    public String toString() {
-        return airline + " | " + origin + " → " + destination + " | Rp " + price;
-    }
+@Override
+public String toString() {
+
+    String formattedPrice = String.format("%,.0f", price);
+
+    return "<html>"
+            + "<table width='520'>"
+            + "<tr>"
+            + "<td width='150'><b>" + airline + "</b></td>"
+            + "<td width='100'>" + origin + "</td>"
+            + "<td width='30' align='center'>→</td>"
+            + "<td width='100'>" + destination + "</td>"
+            + "<td width='120' align='right'>Rp " + formattedPrice + "</td>"
+            + "</tr>"
+            + "</table>"
+            + "</html>";
+}
 }

@@ -22,7 +22,75 @@ public class FirstTiketUI extends javax.swing.JFrame {
         new TiketUI(false).setVisible(true);
         this.dispose();
     });
+        
+        jToggleButton1.addActionListener(evt -> {
+    openAdminPanel();
+});
     }
+    
+    private void openAdminPanel() {
+
+    javax.swing.JFrame adminFrame = new javax.swing.JFrame("Admin Panel - Manage Tickets");
+    adminFrame.setSize(400, 350);
+    adminFrame.setLocationRelativeTo(null);
+
+    javax.swing.JTextField txtAirline = new javax.swing.JTextField();
+    javax.swing.JTextField txtOrigin = new javax.swing.JTextField();
+    javax.swing.JTextField txtDestination = new javax.swing.JTextField();
+    javax.swing.JTextField txtPrice = new javax.swing.JTextField();
+
+    javax.swing.JButton btnSave = new javax.swing.JButton("Save Ticket");
+
+    btnSave.addActionListener(e -> {
+
+        String airline = txtAirline.getText().trim();
+        String origin = txtOrigin.getText().trim();
+        String destination = txtDestination.getText().trim();
+        String priceText = txtPrice.getText().trim();
+
+        if (airline.isEmpty() || origin.isEmpty() || destination.isEmpty() || priceText.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(adminFrame, "All fields must be filled!");
+            return;
+        }
+
+        try {
+            double price = Double.parseDouble(priceText);
+
+            TiketSystem tiket = new TiketSystem(airline, origin, destination, price);
+            tiket.insert();
+
+            javax.swing.JOptionPane.showMessageDialog(adminFrame, "Ticket saved successfully!");
+            
+            txtAirline.setText("");
+            txtOrigin.setText("");
+            txtDestination.setText("");
+            txtPrice.setText("");
+
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(adminFrame, "Price must be a number!");
+        }
+    });
+
+    javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(5, 2, 5, 5));
+
+    panel.add(new javax.swing.JLabel("Airline:"));
+    panel.add(txtAirline);
+
+    panel.add(new javax.swing.JLabel("Origin:"));
+    panel.add(txtOrigin);
+
+    panel.add(new javax.swing.JLabel("Destination:"));
+    panel.add(txtDestination);
+
+    panel.add(new javax.swing.JLabel("Price:"));
+    panel.add(txtPrice);
+
+    panel.add(new javax.swing.JLabel());
+    panel.add(btnSave);
+
+    adminFrame.add(panel);
+    adminFrame.setVisible(true);
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -37,6 +105,7 @@ public class FirstTiketUI extends javax.swing.JFrame {
         jLabel1 = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
+        jToggleButton1 = new javax.swing.JToggleButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -47,20 +116,26 @@ public class FirstTiketUI extends javax.swing.JFrame {
 
         jButton2.setText("Beli Tiket");
 
+        jToggleButton1.setText("Admin Tiket");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel1)
+                .addGap(158, 158, 158))
             .addGroup(layout.createSequentialGroup()
                 .addGap(86, 86, 86)
                 .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 137, Short.MAX_VALUE)
                 .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(93, 93, 93))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel1)
-                .addGap(158, 158, 158))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(211, 211, 211)
+                .addComponent(jToggleButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 121, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -71,7 +146,9 @@ public class FirstTiketUI extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(213, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 36, Short.MAX_VALUE)
+                .addComponent(jToggleButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(86, 86, 86))
         );
 
         pack();
@@ -79,12 +156,19 @@ public class FirstTiketUI extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-  javax.swing.JFrame historyFrame = new javax.swing.JFrame("History Tiket");
-    historyFrame.setSize(500, 400);
+     javax.swing.JFrame historyFrame = new javax.swing.JFrame("History Tiket");
+    historyFrame.setSize(800, 400);
     historyFrame.setLocationRelativeTo(null);
 
-    javax.swing.DefaultListModel<String> model = new javax.swing.DefaultListModel<>();
-    javax.swing.JList<String> list = new javax.swing.JList<>(model);
+    // Column names
+    String[] columns = {
+        "Nama", "Email", "Airline", "Asal", "Tujuan", "Harga"
+    };
+
+    javax.swing.table.DefaultTableModel tableModel =
+            new javax.swing.table.DefaultTableModel(columns, 0);
+
+    javax.swing.JTable table = new javax.swing.JTable(tableModel);
 
     // Get all purchased tickets
     for (PurchaseSystem p : PurchaseSystem.getAll()) {
@@ -93,19 +177,20 @@ public class FirstTiketUI extends javax.swing.JFrame {
 
         if (tiket != null) {
 
-            String data =
-                    "Nama: " + p.getBuyerName()
-                    + " | Email: " + p.getBuyerEmail()
-                    + " | Airline: " + tiket.getAirline()
-                    + " | " + tiket.getOrigin()
-                    + " -> " + tiket.getDestination()
-                    + " | Rp " + tiket.getPrice();
+            Object[] row = {
+                p.getBuyerName(),
+                p.getBuyerEmail(),
+                tiket.getAirline(),
+                tiket.getOrigin(),
+                tiket.getDestination(),
+                tiket.getPrice()
+            };
 
-            model.addElement(data);
+            tableModel.addRow(row);
         }
     }
 
-    javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(list);
+    javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(table);
     historyFrame.add(scrollPane);
 
     historyFrame.setVisible(true);
@@ -144,5 +229,6 @@ public class FirstTiketUI extends javax.swing.JFrame {
     private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPopupMenu jPopupMenu1;
+    private javax.swing.JToggleButton jToggleButton1;
     // End of variables declaration//GEN-END:variables
 }

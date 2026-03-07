@@ -36,6 +36,19 @@ public TiketUI(boolean showHistory) {
         setupListClick();
         jToggleButton2.addActionListener(evt -> resetTiketAction());
     }
+    
+    jLabel4.setText(
+    "<html><table width='520'><tr>"
+    + "<td width='150'><b>Airline</b></td>"
+    + "<td width='100'><b>Asal</b></td>"
+    + "<td width='30'></td>"
+    + "<td width='100'><b>Tujuan</b></td>"
+    + "<td width='120' align='right'><b>Harga</b></td>"
+    + "</tr></table></html>"
+);
+    
+    jToggleButton3.setText("Kembali");
+    jToggleButton3.addActionListener(this::jToggleButton3ActionPerformed);
 }
 
 private void loadHistoryOnly() {
@@ -204,6 +217,7 @@ private void openTiketDetailPage(TiketSystem tiket) {
         jList1 = new javax.swing.JList<>();
         jLabel4 = new javax.swing.JLabel();
         jToggleButton2 = new javax.swing.JToggleButton();
+        jToggleButton3 = new javax.swing.JToggleButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -227,6 +241,8 @@ private void openTiketDetailPage(TiketSystem tiket) {
 
         jToggleButton2.setText("Reset Tiket");
 
+        jToggleButton3.setText("Kembali");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -239,7 +255,9 @@ private void openTiketDetailPage(TiketSystem tiket) {
                         .addComponent(jLabel1)
                         .addGap(227, 227, 227))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jToggleButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
@@ -275,7 +293,8 @@ private void openTiketDetailPage(TiketSystem tiket) {
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jToggleButton1)
-                    .addComponent(jToggleButton2))
+                    .addComponent(jToggleButton2)
+                    .addComponent(jToggleButton3))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 53, Short.MAX_VALUE)
                 .addComponent(jLabel4)
                 .addGap(18, 18, 18)
@@ -300,19 +319,28 @@ private void openTiketDetailPage(TiketSystem tiket) {
         return;
     }
 
-    TiketSystem t1 = new TiketSystem("Garuda Indonesia", asal, tujuan, 1200000);
-    TiketSystem t2 = new TiketSystem("Lion Air", asal, tujuan, 950000);
-    TiketSystem t3 = new TiketSystem("AirAsia", asal, tujuan, 870000);
-
-    t1.insert();
-    t2.insert();
-    t3.insert();
-
 
     // Reload (optional but safe)
     loadData();
-    }//GEN-LAST:event_jToggleButton1ActionPerformed
+     listModel.clear();
 
+    for (TiketSystem t : TiketSystem.getAll()) {
+
+        if (t.getOrigin().equalsIgnoreCase(asal)
+                && t.getDestination().equalsIgnoreCase(tujuan)) {
+
+            listModel.addElement(t);
+        }
+    }
+    
+    }//GEN-LAST:event_jToggleButton1ActionPerformed
+private void jToggleButton3ActionPerformed(java.awt.event.ActionEvent evt) {
+    FirstTiketUI firstUI = new FirstTiketUI();
+    firstUI.setVisible(true);
+    
+    // Optional: close current window
+    this.dispose();
+}
     /**
      * @param args the command line arguments
      */
@@ -349,5 +377,6 @@ private void openTiketDetailPage(TiketSystem tiket) {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JToggleButton jToggleButton1;
     private javax.swing.JToggleButton jToggleButton2;
+    private javax.swing.JToggleButton jToggleButton3;
     // End of variables declaration//GEN-END:variables
 }
